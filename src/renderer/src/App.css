@@ -1,0 +1,268 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background-color: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.app-header h1 {
+  font-size: 20px;
+  color: #333;
+  font-weight: 600;
+}
+
+.security-status {
+  font-size: 12px;
+  color: #28a745;
+  background-color: #d4edda;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #c3e6cb;
+}
+
+.app-main {
+  flex: 1;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.file-drop-zone {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 48px 24px;
+  text-align: center;
+  background-color: #fff;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-drop-zone:hover:not(.disabled) {
+  border-color: #007bff;
+  background-color: #f8f9fa;
+}
+
+.file-drop-zone.drag-over {
+  border-color: #007bff;
+  background-color: #e7f3ff;
+}
+
+.file-drop-zone.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.drop-zone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.drop-zone-text {
+  font-size: 16px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.file-select-button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.file-select-button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.file-select-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.selected-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-icon {
+  font-size: 48px;
+}
+
+.file-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  word-break: break-all;
+}
+
+.change-file-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.change-file-button:hover {
+  background-color: #545b62;
+}
+
+.conversion-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: #fff;
+  padding: 24px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.format-selection {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.settings-label {
+  font-weight: 500;
+  min-width: 80px;
+}
+
+.format-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.format-option input[type="radio"] {
+  margin: 0;
+}
+
+.output-path-selection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.path-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.folder-select-button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+}
+
+.folder-select-button:hover:not(:disabled) {
+  background-color: #1e7e34;
+}
+
+.folder-select-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.path-text {
+  font-size: 14px;
+  color: #666;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.convert-button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  align-self: center;
+}
+
+.convert-button:hover:not(:disabled) {
+  background-color: #c82333;
+}
+
+.convert-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.progress-display {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  text-align: center;
+}
+
+.progress-text {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.progress-status {
+  font-size: 14px;
+  color: #666;
+  margin-top: 8px;
+}
+
+.security-notice {
+  text-align: center;
+  font-size: 13px;
+  color: #856404;
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: auto;
+}

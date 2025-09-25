@@ -1,0 +1,65 @@
+{
+  "name": "maru-pdf-melter",
+  "version": "1.0.0",
+  "description": "PDF to Office converter with drag and drop support",
+  "main": "dist/main/main.js",
+  "homepage": "./",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:vite\" \"npm run dev:electron\"",
+    "dev:vite": "vite",
+    "dev:electron": "npm run build:main && wait-on http://localhost:5173 && electron dist/main/main.js",
+    "build": "npm run build:renderer && npm run build:main",
+    "build:renderer": "vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:portable": "npm run build && electron-builder --portable",
+    "start": "npm run build && electron dist/main/main.js"
+  },
+  "keywords": [
+    "pdf",
+    "converter",
+    "electron",
+    "office",
+    "portable"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "concurrently": "^8.2.2",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.0",
+    "typescript": "^5.4.0",
+    "vite": "^5.2.0",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "docx": "^8.5.0",
+    "officegen": "^0.6.5",
+    "pdf-parse": "^1.1.1",
+    "pdf2json": "^3.1.0",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "build": {
+    "appId": "com.example.maru-pdf-melter",
+    "productName": "まるPDF溶解機",
+    "directories": {
+      "output": "portable"
+    },
+    "files": [
+      "dist/**/*",
+      "node_modules/**/*"
+    ],
+    "portable": {
+      "artifactName": "maru-pdf-melter-portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
