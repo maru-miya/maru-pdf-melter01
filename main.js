@@ -22,7 +22,7 @@ function createWindow() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>まるPDF溶解機</title>
+    <title>maru-pdf-melter</title>
     <style>
         body {
             font-family: 'MS Gothic', 'Meiryo', Arial, sans-serif;
@@ -95,7 +95,7 @@ function createWindow() {
 <body>
     <div class="container">
         <div class="header">
-            <h1>まるPDF溶解機 v1.0</h1>
+            <h1>maru-pdf-melter</h1>
             <p>🔒 オフライン動作中</p>
         </div>
 
