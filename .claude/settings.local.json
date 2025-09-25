@@ -9,7 +9,14 @@
       "Bash(npm install:*)",
       "Bash(npm run start:*)",
       "Bash(npm run dev:*)",
-      "Bash(npx:*)"
+      "Bash(npx:*)",
+      "Bash(tasklist)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(netstat:*)",
+      "Bash(cmd /c:*)",
+      "Bash(tasklist:*)",
+      "Bash(npm start)"
     ],
     "deny": [],
     "ask": []

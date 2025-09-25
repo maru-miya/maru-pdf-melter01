@@ -288,26 +288,14 @@ ipcMain.handle('convert-pdf', async (event, filePath, outputPath, format) => {
     console.log(`抽出されたテキスト: ${data.text.length}文字`)
 
     if (format === 'word') {
-      // テキストを段落に分割
-      const paragraphs = data.text.split('\n')
-        .map(line => line.trim())
-        .filter(line => line.length > 0)
+      // テキストをスマートに処理してレイアウトを保持
+      console.log('レイアウト解析中...')
+      const structuredParagraphs = analyzeAndStructureText(data.text)
 
       // Word文書を作成
       console.log('Word文書作成中...')
-      const docParagraphs = paragraphs.map(text =>
-        new Paragraph({
-          children: [
-            new TextRun({
-              text: text,
-              font: 'MS Gothic',
-              size: 24 // 12pt
-            })
-          ],
-          spacing: {
-            after: 200
-          }
-        })
+      const docParagraphs = structuredParagraphs.map(paragraph =>
+        createStyledParagraph(paragraph)
       )
 
       const doc = new Document({
@@ -349,6 +337,213 @@ ipcMain.handle('convert-pdf', async (event, filePath, outputPath, format) => {
     }
   }
 })
+
+// テキスト解析とレイアウト保持のための関数
+function analyzeAndStructureText(text) {
+  const lines = text.split('\n').map(line => line.replace(/\r/g, ''));
+  const paragraphs = [];
+  let currentParagraph = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmedLine = line.trim();
+
+    // 空行の処理（段落区切り）
+    if (trimmedLine === '') {
+      if (currentParagraph.length > 0) {
+        paragraphs.push(analyzeParagraphType(currentParagraph.join(' ').trim()));
+        currentParagraph = [];
+      }
+      continue;
+    }
+
+    // 短い行（見出しの可能性）をチェック
+    const isHeading = isLikelyHeading(trimmedLine, i > 0 ? lines[i-1] : '', i < lines.length-1 ? lines[i+1] : '');
+
+    // リスト項目をチェック
+    const isListItem = isLikelyListItem(trimmedLine);
+
+    if (isHeading || isListItem) {
+      // 現在の段落を完成させる
+      if (currentParagraph.length > 0) {
+        paragraphs.push(analyzeParagraphType(currentParagraph.join(' ').trim()));
+        currentParagraph = [];
+      }
+
+      // 見出しまたはリスト項目として追加
+      if (isHeading) {
+        paragraphs.push({ type: 'heading', text: trimmedLine, level: getHeadingLevel(trimmedLine) });
+      } else {
+        paragraphs.push({ type: 'list', text: trimmedLine, listType: getListType(trimmedLine) });
+      }
+    } else {
+      // 通常の行として現在の段落に追加
+      currentParagraph.push(line);
+    }
+  }
+
+  // 最後の段落を処理
+  if (currentParagraph.length > 0) {
+    paragraphs.push(analyzeParagraphType(currentParagraph.join(' ').trim()));
+  }
+
+  return paragraphs.filter(p => p.text && p.text.length > 0);
+}
+
+function isLikelyHeading(line, prevLine, nextLine) {
+  const trimmed = line.trim();
+
+  // 短すぎる行（3文字以下）は見出しではない
+  if (trimmed.length <= 3) return false;
+
+  // 長すぎる行（100文字以上）は通常見出しではない
+  if (trimmed.length > 100) return false;
+
+  // 数字で始まる章番号
+  if (/^[\d\.]+[\s\u3000]/.test(trimmed)) return true;
+
+  // 全角文字で始まり、句点で終わらない短めの行
+  if (/^[一二三四五六七八九十第\u4e00-\u9faf]/.test(trimmed) &&
+      !trimmed.endsWith('。') &&
+      !trimmed.endsWith('.') &&
+      trimmed.length < 50) return true;
+
+  // 前後の行が空行または前の行が短い場合
+  if (prevLine.trim() === '' && trimmed.length < 60) return true;
+
+  // 英語の見出しパターン
+  if (/^[A-Z][a-zA-Z\s]+$/.test(trimmed) && trimmed.length < 50) return true;
+
+  return false;
+}
+
+function isLikelyListItem(line) {
+  const trimmed = line.trim();
+
+  // 箇条書き記号
+  if (/^[・•·‣⁃▪▫◦‾][\s\u3000]/.test(trimmed)) return true;
+
+  // 数字付きリスト
+  if (/^[\d]+[\.）][\s\u3000]/.test(trimmed)) return true;
+
+  // アルファベット付きリスト
+  if (/^[a-zA-Z][\.）][\s\u3000]/.test(trimmed)) return true;
+
+  // 全角数字
+  if (/^[１２３４５６７８９０]+[．）][\s\u3000]/.test(trimmed)) return true;
+
+  // ハイフンやアスタリスク
+  if (/^[-*][\s\u3000]/.test(trimmed)) return true;
+
+  return false;
+}
+
+function getHeadingLevel(text) {
+  // 数字レベルから見出しレベルを推定
+  const numberMatch = text.match(/^(\d+)[\.\s]/);
+  if (numberMatch) {
+    const num = parseInt(numberMatch[1]);
+    if (num <= 3) return 1;
+    if (num <= 6) return 2;
+    return 3;
+  }
+
+  // デフォルトは見出し2
+  return 2;
+}
+
+function getListType(text) {
+  const trimmed = text.trim();
+  if (/^[\d]+[\.）]/.test(trimmed)) return 'numbered';
+  if (/^[a-zA-Z][\.）]/.test(trimmed)) return 'lettered';
+  return 'bulleted';
+}
+
+function analyzeParagraphType(text) {
+  if (!text) return { type: 'normal', text: '' };
+
+  // 段落の特徴を分析
+  const length = text.length;
+
+  if (length < 30 && !text.endsWith('。') && !text.endsWith('.')) {
+    return { type: 'short', text: text };
+  }
+
+  return { type: 'normal', text: text };
+}
+
+function createStyledParagraph(paragraph) {
+  const { TextRun, Paragraph, HeadingLevel } = require('docx');
+
+  switch (paragraph.type) {
+    case 'heading':
+      return new Paragraph({
+        children: [
+          new TextRun({
+            text: paragraph.text,
+            font: 'MS Gothic',
+            size: paragraph.level === 1 ? 32 : paragraph.level === 2 ? 28 : 26, // 16pt, 14pt, 13pt
+            bold: true
+          })
+        ],
+        heading: paragraph.level === 1 ? HeadingLevel.HEADING_1 :
+                paragraph.level === 2 ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_3,
+        spacing: {
+          before: 400,
+          after: 200
+        }
+      });
+
+    case 'list':
+      return new Paragraph({
+        children: [
+          new TextRun({
+            text: paragraph.text,
+            font: 'MS Gothic',
+            size: 24 // 12pt
+          })
+        ],
+        bullet: {
+          level: 0
+        },
+        spacing: {
+          before: 100,
+          after: 100
+        }
+      });
+
+    case 'short':
+      return new Paragraph({
+        children: [
+          new TextRun({
+            text: paragraph.text,
+            font: 'MS Gothic',
+            size: 24, // 12pt
+            italics: true
+          })
+        ],
+        spacing: {
+          before: 200,
+          after: 200
+        }
+      });
+
+    default: // normal
+      return new Paragraph({
+        children: [
+          new TextRun({
+            text: paragraph.text,
+            font: 'MS Gothic',
+            size: 24 // 12pt
+          })
+        ],
+        spacing: {
+          after: 200
+        },
+        alignment: 'left'
+      });
+  }
+}
 
 app.whenReady().then(createWindow)
 
